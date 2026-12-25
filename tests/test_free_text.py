@@ -1,3 +1,5 @@
+import pytest
+
 from pystac_client.free_text import (
     sqlite_text_search,
 )
@@ -106,3 +108,13 @@ def test_sqlite_partial_match() -> None:
     assert not sqlite_text_search(query, {"description": "climatology"})
     assert not sqlite_text_search(query, {"description": "climate"})
     assert not sqlite_text_search(query, {"description": "climbing"})
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["O'Brien", "v1.0", "land/water", "water?", "+sentinel-2", "climat* v1.0"],
+)
+def test_sqlite_punctuation(query: str) -> None:
+    text = "O'Brien's climate sentinel-2 land/water v1.0 water?"
+    assert sqlite_text_search(query, {"description": text})
+    assert not sqlite_text_search(query, {"description": "No match here"})
