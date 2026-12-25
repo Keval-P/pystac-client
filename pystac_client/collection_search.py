@@ -47,9 +47,16 @@ def temporal_intervals_overlap(
     return (start2 or dtmin) <= (end1 or dtmax) and (start1 or dtmin) <= (end2 or dtmax)
 
 
+def _horizontal_bbox(bbox: BBox) -> BBox:
+    """Drop the elevation values from a 3D bounding box."""
+    if len(bbox) == 6:
+        return bbox[0], bbox[1], bbox[3], bbox[4]
+    return bbox
+
+
 def bboxes_overlap(bbox1: BBox, bbox2: BBox) -> bool:
-    xmin1, ymin1, xmax1, ymax1 = bbox1
-    xmin2, ymin2, xmax2, ymax2 = bbox2
+    xmin1, ymin1, xmax1, ymax1 = _horizontal_bbox(bbox1)
+    xmin2, ymin2, xmax2, ymax2 = _horizontal_bbox(bbox2)
 
     return xmin1 <= xmax2 and xmin2 <= xmax1 and ymin1 <= ymax2 and ymin2 <= ymax1
 
